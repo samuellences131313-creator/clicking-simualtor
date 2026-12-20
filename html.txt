@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Simple Clicker Game</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background-color: #111827;
+      color: #f9fafb;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      margin: 0;
+    }
+    .card {
+      background-color: #1f2937;
+      padding: 2rem;
+      border-radius: 12px;
+      text-align: center;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+      min-width: 280px;
+    }
+    .score {
+      font-size: 3rem;
+      font-weight: bold;
+      margin: 1rem 0;
+      color: #38bdf8;
+    }
+    button {
+      background-color: #38bdf8;
+      color: #0f172a;
+      border: none;
+      padding: 0.75rem 1.5rem;
+      font-size: 1rem;
+      font-weight: bold;
+      border-radius: 8px;
+      cursor: pointer;
+      margin: 0.5rem;
+      transition: transform 0.1s, background-color 0.2s;
+    }
+    button:hover {
+      background-color: #7dd3fc;
+    }
+    button:active {
+      transform: scale(0.95);
+    }
+    .secondary {
+      background-color: #4b5563;
+      color: #f9fafb;
+    }
+    .secondary:hover {
+      background-color: #6b7280;
+    }
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    .info {
+      font-size: 0.9rem;
+      color: #9ca3af;
+      margin-top: 1rem;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="card">
+    <h1>Clicker Mini-Game</h1>
+    <div class="score" id="score">0</div>
+    <div>
+      <button id="clickBtn">Klikni (+<span id="power">1</span>)</button>
+    </div>
+    <div>
+      <button id="upgradeBtn" class="secondary">Upgrade (+1 sila) – Cena: <span id="cost">10</span></button>
+    </div>
+    <div>
+      <button id="resetBtn" class="secondary">Reset</button>
+    </div>
+    <p class="info">Skóre sa ukladá automaticky v prehliadači.</p>
+  </div>
+
+  <script>
+    let score = Number(localStorage.getItem('clicker_score')) || 0;
+    let power = Number(localStorage.getItem('clicker_power')) || 1;
+    let cost = Number(localStorage.getItem('clicker_cost')) || 10;
+
+    const scoreEl = document.getElementById('score');
+    const powerEl = document.getElementById('power');
+    const costEl = document.getElementById('cost');
+    const clickBtn = document.getElementById('clickBtn');
+    const upgradeBtn = document.getElementById('upgradeBtn');
+    const resetBtn = document.getElementById('resetBtn');
+
+    function updateUI() {
+      scoreEl.textContent = score;
+      powerEl.textContent = power;
+      costEl.textContent = cost;
+      upgradeBtn.disabled = score < cost;
+      localStorage.setItem('clicker_score', score);
+      localStorage.setItem('clicker_power', power);
+      localStorage.setItem('clicker_cost', cost);
+    }
+
+    clickBtn.addEventListener('click', () => {
+      score += power;
+      updateUI();
+    });
+
+    upgradeBtn.addEventListener('click', () => {
+      if (score >= cost) {
+        score -= cost;
+        power += 1;
+        cost = Math.floor(cost * 1.5);
+        updateUI();
+      }
+    });
+
+    resetBtn.addEventListener('click', () => {
+      score = 0;
+      power = 1;
+      cost = 10;
+      updateUI();
+    });
+
+    updateUI();
+  </script>
+
+</body>
+</html>
